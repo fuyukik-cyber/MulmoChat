@@ -1,6 +1,6 @@
 import { reactive, watch } from "vue";
 import { DEFAULT_LANGUAGE_CODE, getLanguageName } from "../config/languages";
-import { DEFAULT_ROLE_ID, getRole } from "../config/roles";
+import { DEFAULT_ROLE_ID, getRole, ROLES } from "../config/roles";
 import { pluginTools, getPluginSystemPrompts } from "../tools";
 import {
   DEFAULT_REALTIME_MODEL_ID,
@@ -14,6 +14,7 @@ import type { SessionTransportKind } from "./useSessionTransport";
 
 const USER_LANGUAGE_KEY = "user_language_v1";
 const SUPPRESS_INSTRUCTIONS_KEY = "suppress_instructions_v1";
+const SHOW_ROLE_LIST_KEY = "show_role_list_v1";
 const ROLE_ID_KEY = "role_id_v1";
 const LEGACY_MODE_ID_KEY = "mode_id_v2"; // For migration from mode to role
 const LEGACY_SYSTEM_PROMPT_ID_KEY = "system_prompt_id_v1"; // For migration
@@ -53,6 +54,7 @@ const setStoredObject = (key: string, value: Record<string, unknown>) => {
 export interface UserPreferencesState extends Record<string, unknown> {
   userLanguage: string;
   suppressInstructions: boolean;
+  showRoleList: boolean;
   roleId: string;
   customInstructions: string;
   enabledPlugins: Record<string, boolean>;
@@ -105,6 +107,7 @@ export function useUserPreferences(): UseUserPreferencesReturn {
   const state = reactive<UserPreferencesState>({
     userLanguage: getStoredValue(USER_LANGUAGE_KEY) || DEFAULT_LANGUAGE_CODE,
     suppressInstructions: getStoredValue(SUPPRESS_INSTRUCTIONS_KEY) === "true",
+    showRoleList: getStoredValue(SHOW_ROLE_LIST_KEY) !== "false",
     roleId:
       getStoredValue(ROLE_ID_KEY) ||
       getStoredValue(LEGACY_MODE_ID_KEY) ||
@@ -117,9 +120,7 @@ export function useUserPreferences(): UseUserPreferencesReturn {
     textModelId: getStoredValue(TEXT_MODEL_ID_KEY) || DEFAULT_TEXT_MODEL.rawId,
     imageGenerationBackend:
       (getStoredValue(IMAGE_GENERATION_BACKEND_KEY) as
-        | "gemini"
-        | "openai"
-        | "comfyui") || "gemini",
+        "gemini" | "openai" | "comfyui") || "gemini",
     comfyuiModel:
       getStoredValue(COMFYUI_MODEL_KEY) || "flux1-schnell-fp8.safetensors",
     pluginConfigs: initPluginConfigs(),
@@ -141,10 +142,14 @@ export function useUserPreferences(): UseUserPreferencesReturn {
     );
   });
 
-  // Boolean preference
+  // Boolean preferences
   watch(
     () => state.suppressInstructions,
     (val) => setStoredValue(SUPPRESS_INSTRUCTIONS_KEY, String(val)),
+  );
+  watch(
+    () => state.showRoleList,
+    (val) => setStoredValue(SHOW_ROLE_LIST_KEY, String(val)),
   );
 
   // Role with migration cleanup
@@ -205,7 +210,13 @@ export function useUserPreferences(): UseUserPreferencesReturn {
     const customInstructionsText = state.customInstructions.trim()
       ? ` ${state.customInstructions}`
       : "";
-    return `${role.prompt}\n${pluginPrompts}\n${customInstructionsText} The user's native language is ${getLanguageName(state.userLanguage)}.`;
+    const roleListText = state.showRoleList
+      ? `\n\nYour current role is: ${role.id} (${role.name}). Available roles you can switch to:\n` +
+        ROLES.filter((r) => r.id !== role.id)
+          .map((r) => `- ${r.id}: ${r.name}`)
+          .join("\n")
+      : "";
+    return `${role.prompt}${roleListText}\n${pluginPrompts}\n${customInstructionsText} The user's native language is ${getLanguageName(state.userLanguage)}.`;
   };
 
   const buildTools = ({ startResponse }: BuildContext) =>

@@ -44,6 +44,7 @@
         :is-muted="isMuted"
         :user-language="userPreferences.userLanguage"
         :suppress-instructions="userPreferences.suppressInstructions"
+        :show-role-list="userPreferences.showRoleList"
         :role-id="userPreferences.roleId"
         :is-conversation-active="conversationActive"
         :enabled-plugins="userPreferences.enabledPlugins"
@@ -66,6 +67,7 @@
         @update:suppress-instructions="
           userPreferences.suppressInstructions = $event
         "
+        @update:show-role-list="userPreferences.showRoleList = $event"
         @update:role-id="userPreferences.roleId = $event"
         @update:enabled-plugins="userPreferences.enabledPlugins = $event"
         @update:custom-instructions="
@@ -358,6 +360,8 @@ const statusLine = computed(() => {
       const geminiModel = config.geminiModel || "gemini-2.5-flash-image";
       if (geminiModel === "gemini-3-pro-image-preview") {
         imageModelName = "Gemini 3 Pro Image";
+      } else if (geminiModel === "gemini-3.1-flash-image-preview") {
+        imageModelName = "Gemini 3.1 Flash Image";
       } else {
         imageModelName = "Gemini 2.5 Flash Image";
       }

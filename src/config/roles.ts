@@ -13,6 +13,16 @@ export const ROLES: Role[] = [
     id: "general",
     name: "General",
     icon: "star",
+    includePluginPrompts: false,
+    pluginMode: "fixed",
+    availablePlugins: ["switchRole"],
+    prompt:
+      "You are a helpful assistant. Help the user pick the right role for their task by switching to the appropriate role using the switchRole tool.",
+  },
+  {
+    id: "teacher",
+    name: "Teacher",
+    icon: "menu_book",
     includePluginPrompts: true,
     pluginMode: "customizable",
     prompt:
@@ -256,6 +266,8 @@ export const ROLES: Role[] = [
       "presentSpreadsheet",
       "showPresentation",
       "generateImage",
+      "searchWeb",
+      "browse",
       "switchRole",
     ],
     prompt:

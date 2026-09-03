@@ -11,7 +11,7 @@
       title="Drag to resize"
     ></div>
     <!-- Voice chat controls -->
-    <div class="space-y-2 flex-shrink-0">
+    <div class="space-y-2 flex-shrink-0 pt-4">
       <div class="flex gap-2">
         <!-- Text mode controls -->
         <template v-if="isTextRest">
@@ -373,6 +373,25 @@
           </div>
 
           <div>
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                :checked="showRoleList"
+                @change="
+                  $emit(
+                    'update:showRoleList',
+                    ($event.target as HTMLInputElement).checked,
+                  )
+                "
+                class="rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+              />
+              <span class="text-sm font-medium text-gray-700">
+                Show Role List in System Prompt
+              </span>
+            </label>
+          </div>
+
+          <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">
               Custom Instructions
             </label>
@@ -431,7 +450,6 @@
             </label>
             <p class="text-xs text-gray-500 mb-2">
               This role uses a curated set of plugins optimized for its purpose.
-              Switch to General role to customize plugins.
             </p>
             <div
               class="flex flex-wrap gap-2 max-h-60 overflow-y-auto border border-gray-300 rounded p-2 bg-gray-50"
@@ -545,6 +563,7 @@ const props = defineProps<{
   isMuted: boolean;
   userLanguage: string;
   suppressInstructions: boolean;
+  showRoleList: boolean;
   roleId: string;
   isConversationActive: boolean;
   enabledPlugins: Record<string, boolean>;
@@ -568,6 +587,7 @@ const emit = defineEmits<{
   "update:userInput": [value: string];
   "update:userLanguage": [value: string];
   "update:suppressInstructions": [value: boolean];
+  "update:showRoleList": [value: boolean];
   "update:roleId": [value: string];
   "update:enabledPlugins": [value: Record<string, boolean>];
   "update:customInstructions": [value: string];
