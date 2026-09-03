@@ -161,6 +161,7 @@ async function sleep(milliseconds: number): Promise<void> {
 
 const messages = ref<string[]>([]);
 const currentText = ref("");
+const currentAudioTranscript = ref("");
 const userInput = ref("");
 
 // Callback for switchRole plugin (set after function definition)
@@ -541,6 +542,47 @@ registerEventHandlers({
       messages.value.push(currentText.value);
     }
     currentText.value = "";
+  },
+  // User speech transcription (voice → text)
+  onInputTranscriptCompleted: (transcript) => {
+    if (transcript.trim()) {
+      const userTranscriptResult: ToolResult = {
+        uuid: uuidv4(),
+        toolName: "text-response",
+        message: transcript,
+        title: "You",
+        data: {
+          text: transcript,
+          role: "user",
+          transportKind: transportKind.value,
+        },
+      };
+      toolResults.value.push(userTranscriptResult);
+      scrolling.scrollSidebarToBottom();
+    }
+  },
+  // AI speech transcription (voice → text)
+  onAudioTranscriptDelta: (delta) => {
+    currentAudioTranscript.value += delta;
+  },
+  onAudioTranscriptDone: () => {
+    if (currentAudioTranscript.value.trim()) {
+      const aiTranscriptResult: ToolResult = {
+        uuid: uuidv4(),
+        toolName: "text-response",
+        message: currentAudioTranscript.value,
+        title: "AI",
+        data: {
+          text: currentAudioTranscript.value,
+          role: "assistant",
+          transportKind: transportKind.value,
+        },
+      };
+      toolResults.value.push(aiTranscriptResult);
+      scrolling.scrollSidebarToBottom();
+      messages.value.push(currentAudioTranscript.value);
+    }
+    currentAudioTranscript.value = "";
   },
   onSpeechStarted: () => {
     if (isListenerMode.value) {

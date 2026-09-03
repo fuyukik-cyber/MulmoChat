@@ -26,6 +26,11 @@ export interface RealtimeSessionEventHandlers {
   onAudioPlaybackStarted?: () => void;
   onAudioPlaybackStopped?: () => void;
 
+  // Audio transcription events
+  onInputTranscriptCompleted?: (transcript: string) => void;
+  onAudioTranscriptDelta?: (delta: string) => void;
+  onAudioTranscriptDone?: () => void;
+
   onError?: (error: unknown) => void;
 }
 
@@ -185,6 +190,18 @@ export function useRealtimeSession(
       case "input_audio_buffer.speech_stopped":
         handlers.onSpeechStopped?.();
         break;
+      case "conversation.item.input_audio_transcription.completed":
+        handlers.onInputTranscriptCompleted?.((msg.transcript as string) ?? "");
+        break;
+      case "conversation.item.input_audio_transcription.failed":
+        console.error("[Transcript] Transcription failed:", msg.error);
+        break;
+      case "response.output_audio_transcript.delta":
+        handlers.onAudioTranscriptDelta?.((msg.delta as string) ?? "");
+        break;
+      case "response.output_audio_transcript.done":
+        handlers.onAudioTranscriptDone?.();
+        break;
 
       // LLM audio playback events (for avatar lip-sync, visual feedback)
       // output_audio_buffer.started: Audio playback has started
@@ -212,6 +229,7 @@ export function useRealtimeSession(
     remoteAudioElement.value = audio;
     if (audio && webrtc.remoteStream) {
       audio.srcObject = webrtc.remoteStream;
+      audio.playbackRate = 1.0;
     }
   };
 

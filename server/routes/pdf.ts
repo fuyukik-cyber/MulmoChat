@@ -4,7 +4,7 @@ import { marked } from "marked";
 import path from "path";
 import fs from "fs/promises";
 import { createReadStream } from "fs";
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import { sendApiError } from "../utils/logger";
 
@@ -14,7 +14,7 @@ const router: Router = express.Router();
 
 const isCI = process.env.CI === "true";
 
-// PDF summarization endpoint using Claude
+// PDF capability check endpoint
 router.get("/check-pdf", async (req: Request, res: Response): Promise<void> => {
   let browser = null;
   let available = true;
@@ -51,45 +51,38 @@ router.post(
       return;
     }
 
-    const anthropicApiKey = process.env.ANTHROPIC_API_KEY;
+    const geminiKey = process.env.GEMINI_API_KEY;
 
-    if (!anthropicApiKey) {
+    if (!geminiKey) {
       sendApiError(
         res,
         req,
         500,
-        "ANTHROPIC_API_KEY environment variable not set",
+        "GEMINI_API_KEY environment variable not set",
       );
       return;
     }
 
     try {
-      const anthropic = new Anthropic({
-        apiKey: anthropicApiKey,
-      });
+      const ai = new GoogleGenAI({ apiKey: geminiKey });
 
       // Extract base64 data if it includes the data URL prefix
       const base64Data = pdfData.includes(",")
         ? pdfData.split(",")[1]
         : pdfData;
 
-      const message = await anthropic.messages.create({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 4096,
-        messages: [
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [
           {
-            role: "user",
-            content: [
+            parts: [
               {
-                type: "document",
-                source: {
-                  type: "base64",
-                  media_type: "application/pdf",
+                inlineData: {
+                  mimeType: "application/pdf",
                   data: base64Data,
                 },
               },
               {
-                type: "text",
                 text: prompt,
               },
             ],
@@ -97,11 +90,7 @@ router.post(
         ],
       });
 
-      // Extract text content from response
-      const textContent = message.content
-        .filter((block) => block.type === "text")
-        .map((block) => ("text" in block ? block.text : ""))
-        .join("\n");
+      const textContent = response.text || "";
 
       console.log(
         "PDF summarization completed:",

@@ -1,4 +1,6 @@
 import Exa from "exa-js";
+import dotenv from "dotenv";
+dotenv.config({ quiet: true });
 
 // 1) Instantiate the client (put EXA_API_KEY in your .env)
 const apiKey = process.env.EXA_API_KEY;

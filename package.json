@@ -84,7 +84,9 @@
     "vue-drawing-canvas": "^1.0.14",
     "vue-router": "^5.0.2",
     "winston": "^3.19.0",
-    "winston-daily-rotate-file": "^5.0.0"
+    "winston-daily-rotate-file": "^5.0.0",
+    "youtube-caption-extractor": "^1.9.1",
+    "youtube-transcript": "^1.2.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
