@@ -334,7 +334,7 @@ export const ROLES: Role[] = [
   },
 ];
 
-export const DEFAULT_ROLE_ID = "general";
+export const DEFAULT_ROLE_ID = "teacher";
 
 export function getRole(id: string): Role {
   return ROLES.find((role) => role.id === id) || ROLES[0];

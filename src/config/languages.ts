@@ -18,7 +18,7 @@ export const LANGUAGES: Language[] = [
   { code: "de", name: "German" },
 ];
 
-export const DEFAULT_LANGUAGE_CODE = "en";
+export const DEFAULT_LANGUAGE_CODE = "ja";
 
 export function getLanguageName(code: string): string {
   const language = LANGUAGES.find((lang) => lang.code === code);
