@@ -330,6 +330,25 @@ export function useRealtimeSession(
             model: modelId,
             instructions,
             audio: {
+              input: {
+                // Enable user speech transcription (needed for the "You" transcript display)
+                transcription: {
+                  model: "gpt-4o-mini-transcribe",
+                },
+                // Suppress background noise picked up by a laptop mic array
+                noise_reduction: {
+                  type: "near_field",
+                },
+                // More sensitive turn detection: respond sooner after the user stops speaking
+                turn_detection: {
+                  type: "server_vad",
+                  threshold: 0.4,
+                  prefix_padding_ms: 300,
+                  silence_duration_ms: 600,
+                  create_response: true,
+                  interrupt_response: true,
+                },
+              },
               output: {
                 voice: "shimmer",
               },
@@ -352,7 +371,11 @@ export function useRealtimeSession(
       };
 
       webrtc.localStream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
       });
       webrtc.localStream
         .getTracks()
